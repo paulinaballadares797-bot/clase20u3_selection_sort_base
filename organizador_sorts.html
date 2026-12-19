@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizador gráfico - Algoritmos de ordenamiento</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --bubble: #2563eb;
+      --insertion: #7c3aed;
+      --selection: #059669;
+      --warning: #f59e0b;
+      --border: #dbe3ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #172554, #1d4ed8);
+      color: white;
+      padding: 34px 24px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 2rem; }
+    header p { margin: 0; opacity: .85; }
+    main { width: min(1180px, calc(100% - 32px)); margin: 24px auto 48px; }
+    section { margin-bottom: 28px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+    }
+    h2 { margin: 0 0 16px; font-size: 1.45rem; }
+    h3 { margin: 0 0 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .algorithm {
+      border-top: 5px solid var(--bubble);
+    }
+    .algorithm.insertion { border-top-color: var(--insertion); }
+    .algorithm.selection { border-top-color: var(--selection); }
+    .algorithm ul { margin: 8px 0 0; padding-left: 20px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .bubble-bg { background: #dbeafe; color: #1e40af; }
+    .insertion-bg { background: #ede9fe; color: #5b21b6; }
+    .selection-bg { background: #d1fae5; color: #065f46; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: .92rem;
+    }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+    th { background: #eef3fa; }
+    td strong { display: block; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    button {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    button.active { color: white; border-color: transparent; }
+    #tab-bubble.active { background: var(--bubble); }
+    #tab-insertion.active { background: var(--insertion); }
+    #tab-selection.active { background: var(--selection); }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    input[type="range"] { flex: 1; }
+    .pass-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 52px);
+      gap: 8px;
+      margin: 16px 0 10px;
+    }
+    .cell {
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .cell.sorted { background: #dcfce7; border-color: #22c55e; }
+    .cell.current { background: #dbeafe; border-color: var(--bubble); }
+    .cell.minimum { background: #fef3c7; border-color: #f59e0b; }
+    .cell.compare { background: #ede9fe; border-color: var(--insertion); }
+    .pass-info {
+      min-height: 68px;
+      padding: 12px;
+      border-left: 4px solid var(--bubble);
+      background: #f8fafc;
+      border-radius: 6px;
+    }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .86rem; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 5px;
+      border: 1px solid #94a3b8;
+    }
+    .legend .sorted::before { background: #dcfce7; }
+    .legend .candidate::before { background: #fef3c7; }
+    .legend .compare::before { background: #ede9fe; }
+    .code-list { display: grid; gap: 12px; }
+    details {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fbfdff;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    details[open] summary { border-bottom: 1px solid var(--border); background: #eef3fa; }
+    .detail-body { padding: 14px; }
+    pre {
+      margin: 10px 0 0;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: .85rem;
+    }
+    .selection-note {
+      margin-top: 14px;
+      border: 1px solid #fbbf24;
+      background: #fffbeb;
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .formula { font-family: Consolas, monospace; font-weight: 700; color: #92400e; }
+    @media (max-width: 800px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      main { width: min(100% - 20px, 1180px); }
+      th, td { padding: 7px; }
+      .pass-grid { grid-template-columns: repeat(5, 44px); }
+      .cell { width: 44px; height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Organizador gráfico: algoritmos de ordenamiento</h1>
+    <p>Bubble Sort optimizado · Insertion Sort · Selection Sort</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Mapa conceptual</h2>
+      <div class="grid-3">
+        <article class="algorithm card">
+          <span class="badge bubble-bg">Bubble Sort</span>
+          <h3>Burbujea el mayor</h3>
+          <ul>
+            <li>Compara pares vecinos.</li>
+            <li>Intercambia si están invertidos.</li>
+            <li>La <strong>bandera</strong> termina antes si no hubo cambios.</li>
+          </ul>
+        </article>
+        <article class="algorithm insertion card">
+          <span class="badge insertion-bg">Insertion Sort</span>
+          <h3>Inserta la clave</h3>
+          <ul>
+            <li>Recorre desde la posición 1.</li>
+            <li>Guarda una <strong>clave</strong>.</li>
+            <li>Desplaza mayores hacia la derecha.</li>
+          </ul>
+        </article>
+        <article class="algorithm selection card">
+          <span class="badge selection-bg">Selection Sort</span>
+          <h3>Selecciona el mínimo</h3>
+          <ul>
+            <li>Busca el mínimo de la porción restante.</li>
+            <li>Mueve una posición fija por pasada.</li>
+            <li>Realiza como máximo <strong>n - 1</strong> cambios.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Cuadro comparativo</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Algoritmo</th>
+            <th>Comparaciones</th>
+            <th>Intercambios / desplazamientos</th>
+            <th>Mejor caso</th>
+            <th>Peor caso</th>
+            <th>Estabilidad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bubble Sort optimizado</strong></td>
+            <td>Mejor: n - 1<br>Peor: n(n - 1)/2</td>
+            <td>Hasta n(n - 1)/2 intercambios</td>
+            <td>O(n)</td>
+            <td>O(n²)</td>
+            <td>Estable: no intercambia iguales</td>
+          </tr>
+          <tr>
+            <td><strong>Insertion Sort</strong></td>
+            <td>Mejor: n - 1<br>Peor: n(n - 1)/2</td>
+            <td>Hasta n(n - 1)/2 desplazamientos</td>
+            <td>O(n)</td>
+            <td>O(n²)</td>
+            <td>Estable: desplaza solo mayores</td>
+          </tr>
+          <tr>
+            <td><strong>Selection Sort</strong></td>
+            <td>Siempre n(n - 1)/2</td>
+            <td>Máximo n - 1 intercambios</td>
+            <td>O(n²)</td>
+            <td>O(n²)</td>
+            <td>No estable en su forma básica por intercambios largos</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Pasadas paso a paso</h2>
+      <p>Ejemplo usado: <strong>[64, 25, 12, 22, 11]</strong></p>
+      <div class="tabs" role="tablist">
+        <button id="tab-bubble" class="active" data-algorithm="bubble">Bubble Sort</button>
+        <button id="tab-insertion" data-algorithm="insertion">Insertion Sort</button>
+        <button id="tab-selection" data-algorithm="selection">Selection Sort</button>
+      </div>
+      <div class="controls">
+        <button id="prevStep" aria-label="Paso anterior">◀</button>
+        <input id="stepRange" type="range" min="0" max="0" value="0">
+        <button id="nextStep" aria-label="Paso siguiente">▶</button>
+        <span id="stepCount"></span>
+      </div>
+      <div class="legend">
+        <span class="sorted">parte ya ubicada</span>
+        <span class="candidate">mínimo / clave / par activo</span>
+        <span class="compare">elemento comparado</span>
+      </div>
+      <div id="passGrid" class="pass-grid"></div>
+      <div id="passInfo" class="pass-info"></div>
+
+      <div class="selection-note">
+        <strong>¿Por qué Selection Sort hace como máximo n - 1 intercambios?</strong>
+        Hay una sola oportunidad de intercambio al finalizar cada pasada.
+        En un arreglo de tamaño <span class="formula">n</span>, el bucle externo usa las posiciones
+        <span class="formula">i = 0 ... n - 2</span>, es decir, <span class="formula">n - 1</span> pasadas.
+        Cada pasada intercambia únicamente si el índice mínimo encontrado es distinto de <span class="formula">i</span>.
+        Por eso el número real puede ser menor que <span class="formula">n - 1</span>, pero nunca mayor.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Explicación guiada del código Java</h2>
+      <div class="code-list">
+        <details open>
+          <summary>BubbleSortOptimizado.java</summary>
+          <div class="detail-body">
+            <strong>ordenar(int[] original):</strong> crea una copia para no alterar el arreglo recibido.
+            <ul>
+              <li><code>n</code> guarda el tamaño y <code>comparaciones/intercambios</code> acumulan métricas.</li>
+              <li>El bucle externo representa una pasada. El interno compara posiciones <code>j</code> y <code>j + 1</code>.</li>
+              <li>Si <code>datos[j] &gt; datos[j + 1]</code>, usa una variable temporal y intercambia.</li>
+              <li><code>huboIntercambio</code> permite terminar anticipadamente cuando el arreglo ya está ordenado.</li>
+              <li>Devuelve el arreglo ordenado y las métricas en <code>MetricasOrdenamiento</code>.</li>
+            </ul>
+<pre>for (int i = 0; i &lt; n - 1; i++) {
+    boolean huboIntercambio = false;
+    // comparar vecinos y avanzar el mayor
+    if (!huboIntercambio) break;
+}</pre>
+          </div>
+        </details>
+
+        <details>
+          <summary>InsertionSort.java</summary>
+          <div class="detail-body">
+            <strong>ordenar(int[] original):</strong> copia el arreglo y comienza desde el segundo elemento.
+            <ul>
+              <li><code>clave</code> conserva el valor que se debe insertar en la parte ya ordenada.</li>
+              <li><code>j</code> comienza en la posición anterior a la clave.</li>
+              <li>Cada comparación cuenta una evaluación. Si el vecino es mayor, se desplaza una posición.</li>
+              <li>Al salir del <code>while</code>, <code>datos[j + 1] = clave</code> coloca la clave en su posición final.</li>
+              <li>Los movimientos registrados son desplazamientos, no intercambios.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>SelectionSort.java</summary>
+          <div class="detail-body">
+            <strong>ordenar(int[] original):</strong> implementa Selection Sort ascendente y cuenta operaciones.
+            <ul>
+              <li>En cada pasada fija, <code>indiceMin = i</code> supone que el mínimo comienza en <code>i</code>.</li>
+              <li>El bucle interno compara todos los elementos restantes y actualiza <code>indiceMin</code>.</li>
+              <li>Solo al terminar la búsqueda se hace el intercambio; por eso se evita intercambiar varias veces.</li>
+              <li><code>indiceMin != i</code> evita operaciones innecesarias cuando el mínimo ya está ubicado.</li>
+            </ul>
+<pre>int indiceMin = i;
+for (int j = i + 1; j &lt; n; j++) {
+    comparaciones++;
+    if (datos[j] &lt; datos[indiceMin]) indiceMin = j;
+}</pre>
+          </div>
+        </details>
+
+        <details>
+          <summary>OrdenadorObjetosSelection.java</summary>
+          <div class="detail-body">
+            <strong>ordenarPorPrecio(ProductoTienda[] original):</strong> aplica Selection Sort sobre objetos.
+            <ul>
+              <li><code>Arrays.copyOf</code> protege el catálogo original.</li>
+              <li>La comparación usa <code>datos[j].getPrecio()</code> y el precio del mínimo actual.</li>
+              <li>Si cambia <code>indiceMin</code>, el objeto completo se intercambia como unidad.</li>
+              <li>El resultado queda con los <code>ProductoTienda</code> ordenados de menor a mayor precio.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>MetricasOrdenamiento.java y clases de apoyo</summary>
+          <div class="detail-body">
+            <strong>MetricasOrdenamiento:</strong> almacena el arreglo ordenado, comparaciones y movimientos.
+            Sus métodos <code>getDatosOrdenados()</code>, <code>getComparaciones()</code>, <code>getMovimientos()</code> y
+            <code>resumenDatos()</code> permiten consultar o mostrar el resultado.
+            <br><br>
+            <strong>ComparadorEscenarios:</strong> ejecuta Bubble y Insertion sobre el mismo arreglo y muestra sus métricas.
+            <strong>VerificadorEstabilidad:</strong> usa Insertion sobre objetos <code>RegistroNota</code> para conservar el orden relativo
+            de notas iguales. <strong>Main:</strong> crea los datos, ejecuta los algoritmos y presenta los resultados en consola.
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const example = [64, 25, 12, 22, 11];
+
+    const steps = {
+      bubble: [
+        { arr: [64,25,12,22,11], sorted: [], active: [0,1], text: "Pasada 1: se comparan vecinos. 64 y 25 están invertidos, entonces se intercambian." },
+        { arr: [25,64,12,22,11], sorted: [], active: [1,2], text: "Se compara 64 con 12: se intercambian y 64 avanza una posición." },
+        { arr: [25,12,64,22,11], sorted: [], active: [2,3], text: "Se compara 64 con 22: vuelve a avanzar hasta quedar junto a los mayores." },
+        { arr: [25,12,22,64,11], sorted: [], active: [3,4], text: "Se compara 64 con 11: último intercambio de la pasada." },
+        { arr: [25,12,22,11,64], sorted: [4], active: [], text: "64 queda ubicado al final. La bandera evita repetir si una pasada no presenta intercambios." },
+        { arr: [12,22,11,25,64], sorted: [3,4], active: [], text: "En pasadas siguientes se ubican 25, luego 22 y 12 hasta obtener el arreglo final." },
+        { arr: [11,12,22,25,64], sorted: [0,1,2,3,4], active: [], text: "Resultado final: [11, 12, 22, 25, 64]." }
+      ],
+      insertion: [
+        { arr: [64,25,12,22,11], sorted: [0], active: [1], text: "Se toma 25 como clave. La parte [64] ya está ordenada." },
+        { arr: [25,64,12,22,11], sorted: [0,1], active: [1], text: "25 desplaza a 64 hacia la derecha y se inserta antes." },
+        { arr: [25,12,64,22,11], sorted: [0,1,2], active: [2], text: "La clave 12 se desplaza hasta el inicio de la parte ordenada." },
+        { arr: [12,22,25,64,11], sorted: [0,1,2,3], active: [3,4], text: "La clave 22 se inserta dentro de la parte ordenada. El 11 aún debe recorrerla." },
+        { arr: [12,22,25,64,11], sorted: [0,1,2,3], active: [4], text: "Clave 11: se comparan sucesivamente los elementos mayores y se desplazan." },
+        { arr: [11,12,22,25,64], sorted: [0,1,2,3,4], active: [], text: "Resultado final: [11, 12, 22, 25, 64]." }
+      ],
+      selection: [
+        { arr: [64,25,12,22,11], sorted: [], minimum: 4, active: [1,2,3,4], text: "Pasada i = 0: índice mínimo inicial 0. Se comparan las demás posiciones y se encuentra 11 en el índice 4." },
+        { arr: [11,25,12,22,64], sorted: [0], minimum: 0, active: [1,2,3,4], text: "Intercambio 1: 64 se cambia con 11. La posición 0 queda fija." },
+        { arr: [11,25,12,22,64], sorted: [0], minimum: 2, active: [2,3,4], text: "Pasada i = 1: de [25,12,22,64] se busca el mínimo. Se encuentra 12 en el índice 2." },
+        { arr: [11,12,25,22,64], sorted: [0,1], minimum: 1, active: [2,3,4], text: "Intercambio 2: 25 cambia con 12. La posición 1 queda fija." },
+        { arr: [11,12,22,25,64], sorted: [0,1,2], minimum: 2, active: [3,4], text: "Pasada i = 2: se encuentra 22 en el índice 3. En un intercambio, 22 pasa a la posición 2." },
+        { arr: [11,12,22,25,64], sorted: [0,1,2,3], minimum: 3, active: [4], text: "Pasada i = 3: 25 ya es mínimo. indiceMin == i, por lo que no hay intercambio." },
+        { arr: [11,12,22,25,64], sorted: [0,1,2,3,4], minimum: null, active: [], text: "Resultado final: [11,12,22,25,64]. Solo hubo 3 intercambios; el máximo fue n - 1 = 4." }
+      ]
+    };
+
+    let currentAlgorithm = "bubble";
+    let currentStep = 0;
+
+    const range = document.getElementById("stepRange");
+    const passGrid = document.getElementById("passGrid");
+    const passInfo = document.getElementById("passInfo");
+    const stepCount = document.getElementById("stepCount");
+    const tabs = document.querySelectorAll(".tabs button");
+
+    function render() {
+      const algorithmSteps = steps[currentAlgorithm];
+      if (currentStep >= algorithmSteps.length) currentStep = algorithmSteps.length - 1;
+      if (currentStep < 0) currentStep = 0;
+      range.max = algorithmSteps.length - 1;
+      range.value = currentStep;
+      stepCount.textContent = `Paso ${currentStep + 1} de ${algorithmSteps.length}`;
+
+      const step = algorithmSteps[currentStep];
+      passGrid.innerHTML = "";
+      step.arr.forEach((value, index) => {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.textContent = value;
+        if (step.sorted && step.sorted.includes(index)) cell.classList.add("sorted");
+        if (step.minimum === index) cell.classList.add("minimum");
+        else if (step.active && step.active.includes(index)) cell.classList.add("compare");
+        passGrid.appendChild(cell);
+      });
+      passInfo.textContent = step.text;
+      passInfo.style.borderLeftColor =
+        currentAlgorithm === "bubble" ? "#2563eb" :
+        currentAlgorithm === "insertion" ? "#7c3aed" : "#059669";
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+        currentAlgorithm = tab.dataset.algorithm;
+        currentStep = 0;
+        render();
+      });
+    });
+
+    document.getElementById("prevStep").addEventListener("click", () => {
+      currentStep--;
+      render();
+    });
+    document.getElementById("nextStep").addEventListener("click", () => {
+      currentStep++;
+      render();
+    });
+    range.addEventListener("input", event => {
+      currentStep = Number(event.target.value);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
